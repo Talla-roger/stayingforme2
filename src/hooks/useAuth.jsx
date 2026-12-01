@@ -5,6 +5,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [auth, setAuth] = useState({ session: null, user: null, isAdmin: false, loading: true, error: "" });
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
   const requestId = useRef(0);
 
   const verifyRole = useCallback(async (session) => {
@@ -29,7 +30,8 @@ export function AuthProvider({ children }) {
     }
 
     let mounted = true;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") setPasswordRecovery(true);
       // Defer role verification so no async Supabase call runs inside the auth callback.
       queueMicrotask(() => { if (mounted) void verifyRole(session); });
     });
@@ -74,6 +76,23 @@ export function AuthProvider({ children }) {
     return { mode: "enroll", factorId: enrollment.id, qrCode: enrollment.totp.qr_code, secret: enrollment.totp.secret };
   }, []);
 
+  const requestPasswordReset = useCallback(async ({ email, captchaToken }) => {
+    if (!supabase) throw new Error("Supabase n’est pas configuré.");
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/admin/login`,
+      captchaToken,
+    });
+    if (error) throw error;
+  }, []);
+
+  const updatePassword = useCallback(async (password) => {
+    if (!supabase) throw new Error("Supabase n’est pas configuré.");
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    await supabase.auth.signOut({ scope: "local" });
+    setPasswordRecovery(false);
+  }, []);
+
   const verifyAdminMfa = useCallback(async ({ factorId, challengeId, code, needsChallenge }) => {
     if (!supabase) throw new Error("Supabase n’est pas configuré.");
     let activeChallengeId = challengeId;
@@ -105,7 +124,7 @@ export function AuthProvider({ children }) {
     if (error) throw error;
   }, []);
 
-  return <AuthContext.Provider value={{ ...auth, signInAdmin, verifyAdminMfa, cancelAdminLogin, signOut, configured: isSupabaseConfigured }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ...auth, signInAdmin, verifyAdminMfa, cancelAdminLogin, signOut, requestPasswordReset, updatePassword, passwordRecovery, configured: isSupabaseConfigured }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
