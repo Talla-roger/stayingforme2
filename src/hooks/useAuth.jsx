@@ -42,18 +42,61 @@ export function AuthProvider({ children }) {
     return () => { mounted = false; requestId.current += 1; subscription.unsubscribe(); };
   }, [verifyRole]);
 
-  const signInAdmin = useCallback(async ({ email, password }) => {
+  const signInAdmin = useCallback(async ({ email, password, captchaToken }) => {
     if (!supabase) throw new Error("Renseignez les variables Supabase avant de vous connecter.");
-    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken } });
     if (error) throw new Error("Connexion refusée. Vérifiez l’adresse e-mail et le mot de passe.");
+    const { data: isAdminAccount, error: accountError } = await supabase.rpc("is_admin_account");
+    if (accountError || isAdminAccount !== true) {
+      await supabase.auth.signOut({ scope: "local" });
+      throw new Error("Ce compte n’a pas accès à l’espace privé.");
+    }
+
+    const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
+    if (factorsError) throw new Error("Impossible de préparer la vérification à deux facteurs.");
+    const verifiedFactor = factors?.totp?.find(factor => factor.status === "verified");
+    if (verifiedFactor) {
+      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: verifiedFactor.id });
+      if (challengeError) throw new Error("Impossible de démarrer la vérification à deux facteurs.");
+      return { mode: "verify", factorId: verifiedFactor.id, challengeId: challenge.id };
+    }
+
+    const unverifiedFactor = factors?.all?.find(factor => factor.factor_type === "totp" && factor.status === "unverified");
+    if (unverifiedFactor) {
+      const { error: cleanupError } = await supabase.auth.mfa.unenroll({ factorId: unverifiedFactor.id });
+      if (cleanupError) throw new Error("Impossible de reprendre la configuration de la double authentification.");
+    }
+    const { data: enrollment, error: enrollmentError } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "Stayingforme — espace privé",
+    });
+    if (enrollmentError) throw new Error("Impossible de créer le second facteur. Réessayez plus tard.");
+    return { mode: "enroll", factorId: enrollment.id, qrCode: enrollment.totp.qr_code, secret: enrollment.totp.secret };
+  }, []);
+
+  const verifyAdminMfa = useCallback(async ({ factorId, challengeId, code, needsChallenge }) => {
+    if (!supabase) throw new Error("Supabase n’est pas configuré.");
+    let activeChallengeId = challengeId;
+    if (needsChallenge) {
+      const { data: challenge, error } = await supabase.auth.mfa.challenge({ factorId });
+      if (error) throw new Error("Impossible de démarrer la vérification. Réessayez.");
+      activeChallengeId = challenge.id;
+    }
+    const { error: verifyError } = await supabase.auth.mfa.verify({ factorId, challengeId: activeChallengeId, code });
+    if (verifyError) throw new Error("Code incorrect ou expiré. Vérifiez l’application puis réessayez.");
     const { data: isAdmin, error: roleError } = await supabase.rpc("is_admin");
     if (roleError || isAdmin !== true) {
       await supabase.auth.signOut({ scope: "local" });
-      throw new Error("Ce compte n’a pas le rôle administrateur.");
+      throw new Error("La vérification est réussie, mais ce compte n’a pas accès à l’espace privé.");
     }
+    const { data: { session } } = await supabase.auth.getSession();
     requestId.current += 1;
-    setAuth({ session: data.session, user: data.session.user, isAdmin: true, loading: false, error: "" });
-    return data.session;
+    setAuth({ session, user: session?.user || null, isAdmin: true, loading: false, error: "" });
+    return session;
+  }, []);
+
+  const cancelAdminLogin = useCallback(async () => {
+    if (supabase) await supabase.auth.signOut({ scope: "local" });
   }, []);
 
   const signOut = useCallback(async () => {
@@ -62,7 +105,7 @@ export function AuthProvider({ children }) {
     if (error) throw error;
   }, []);
 
-  return <AuthContext.Provider value={{ ...auth, signInAdmin, signOut, configured: isSupabaseConfigured }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ...auth, signInAdmin, verifyAdminMfa, cancelAdminLogin, signOut, configured: isSupabaseConfigured }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

@@ -15,7 +15,7 @@ export default function Header({ platformName = "Stayingforme", logo, isAdmin = 
     </nav>
     <div className="header-actions">
       <button className="owner-link" onClick={() => { closeMenu(); onSubmit?.(); }}>Proposer un appartement <span>↗</span></button>
-      <Link className="admin-link" to={isAdmin ? "/admin/dashboard" : "/admin/login"}><LayoutDashboard size={14} /> Administration</Link>
+      <Link className="admin-link" to={isAdmin ? "/admin/dashboard" : "/admin/login"}><LayoutDashboard size={14} /> Espace privé</Link>
       <button className="mobile-menu-button" onClick={() => setMenuOpen(open => !open)} aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={menuOpen}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
     </div>
   </header>;

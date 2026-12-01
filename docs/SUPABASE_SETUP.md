@@ -30,7 +30,13 @@ on conflict (user_id) do nothing;
 
 Ne mettez aucun mot de passe dans le code ou dans une migration. `public.is_admin()` vérifie cette association côté base ; masquer une route React ne suffit pas à autoriser une opération.
 
-## 4. Règles de données et photos
+## 4. CAPTCHA et double authentification
+
+Créer un widget Cloudflare Turnstile pour les domaines de production et de prévisualisation Vercel, puis définir sa clé publique `VITE_TURNSTILE_SITE_KEY` dans Vercel (et dans `.env.local` pour le développement). Dans Supabase → Authentication → Bot and Abuse Protection, activer CAPTCHA avec le fournisseur Turnstile et renseigner sa clé secrète. La clé secrète reste dans Supabase ; seule la clé publique est exposée au navigateur. La connexion privée reste désactivée tant que la clé publique du widget n’est pas configurée.
+
+La double authentification admin utilise une application TOTP compatible (par exemple Google Authenticator, Microsoft Authenticator ou 1Password). Au premier accès, l’administrateur scanne le QR code et confirme le code à 6 chiffres. La migration `20261201090000_require_admin_mfa.sql` exige ensuite une session AAL2 dans `public.is_admin()`, ce qui protège aussi les opérations RLS indépendamment de l’interface.
+
+## 5. Règles de données et photos
 
 - Les visiteurs anonymes lisent les annonces publiées et leurs images autorisées ; ils ne peuvent pas modifier les annonces.
 - Ils peuvent insérer une proposition en statut `pending` et téléverser au maximum trois images de 5 Mo, en JPG, PNG ou WEBP. Les propositions et leurs images ne sont pas lisibles par les visiteurs.
@@ -47,4 +53,4 @@ Les propositions publiques sont soumises aux validations SQL, à une limite de f
 
 ## État d’intégration
 
-Le formulaire et l’administration des propositions utilisent `src/services/submissionService.js`, `src/services/proposalService.js` et `src/services/supabase.js` lorsque `.env.local` est présent. Sans ces variables, les opérations Supabase échouent clairement au lieu de prétendre avoir enregistré les données. Le catalogue public et les paramètres restent locaux. Les migrations et politiques de sécurité n’ont pas été appliquées ni testées contre un projet Supabase réel dans cet environnement.
+Le formulaire et l’administration des propositions utilisent `src/services/submissionService.js`, `src/services/proposalService.js` et `src/services/supabase.js` lorsque `.env.local` est présent. Le catalogue public et les paramètres restent locaux. Le schéma initial, le durcissement de sécurité et la migration MFA sont versionnés dans `supabase/migrations/`.

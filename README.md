@@ -16,7 +16,7 @@ npm run dev
 - Catalogue, recherche texte, filtres ville/type/période/budget et tri par prix ou date.
 - Fiches détaillées avec galerie de trois photos maximum et contact WhatsApp.
 - Formulaire de proposition avec validation, compression et téléversement de photos vers Supabase Storage lorsque Supabase est configuré. WhatsApp reste un moyen complémentaire de contacter l’administrateur.
-- Connexion administrateur par Supabase Auth, session persistante, vérification du rôle en base et routes privées.
+- Connexion privée avec CAPTCHA Cloudflare Turnstile, second facteur TOTP et vérification du niveau MFA dans les politiques de la base.
 - Gestion des annonces dans Supabase : création, modification, publication/dépublication, disponibilité, vedette, suppression et photos dans Storage.
 - Gestion privée des propositions : consultation et filtrage par statut, décision, suppression des demandes et photos, puis préremplissage d’une annonce à partir d’une proposition acceptée.
 - Politiques RLS et Storage durcies : annonces/images publiées lisibles publiquement, données privées de propriétaires réservées à l’admin, propositions invisibles au public et uploads limités par type, taille et nombre.
@@ -33,7 +33,7 @@ Le catalogue public ne contient aucune annonce de démonstration. Les anciennes 
 
 ## Supabase (phase d’intégration)
 
-Le schéma initial, les politiques RLS et les buckets sont appliqués au projet `pkuhferwbenzeqjjfanf`. Le compte `tbruceguelor@gmail.com` est associé au rôle administrateur. Le catalogue public et les paramètres restent à intégrer à Supabase.
+Le schéma initial, les politiques RLS et les buckets sont appliqués au projet `pkuhferwbenzeqjjfanf`. Le compte `tbruceguelor@gmail.com` est associé au rôle administrateur. La migration `20261201090000_require_admin_mfa.sql` renforce les politiques pour exiger une session AAL2 ; le premier accès configure une application TOTP. Turnstile exige une clé publique dans Vercel et une clé secrète dans Supabase. Le catalogue public et les paramètres restent à intégrer à Supabase.
 
 ## Déploiement Vercel
 

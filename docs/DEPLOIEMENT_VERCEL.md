@@ -27,18 +27,19 @@ Dans Vercel → Project → Settings → Environment Variables, ajouter pour Pro
 ```text
 VITE_SUPABASE_URL=https://<project-ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=<clé publique anon/publishable>
+VITE_TURNSTILE_SITE_KEY=<clé publique Cloudflare Turnstile>
 ```
 
-Les variables préfixées par `VITE_` sont intégrées au code navigateur : n’y placer que l’URL Supabase et la clé publique. Ne jamais configurer `service_role`, `secret key` ou mot de passe d’administrateur dans le frontend. Toute modification des variables exige un nouveau déploiement.
+Les variables préfixées par `VITE_` sont intégrées au code navigateur : n’y placer que les clés publiques. La clé secrète Turnstile doit être configurée dans Supabase → Authentication → Bot and Abuse Protection, jamais dans Vercel. Ne jamais configurer `service_role`, `secret key` ou mot de passe d’administrateur dans le frontend. Toute modification des variables exige un nouveau déploiement.
 
-Les migrations Supabase ont été appliquées au projet `pkuhferwbenzeqjjfanf`. Le catalogue public n’interroge pas encore Supabase : il sera vide en ligne jusqu’à son raccordement aux annonces administrées. Valider l’authentification et les formulaires sur l’URL de prévisualisation avant la mise en production.
+Les migrations de schéma et de durcissement sont appliquées au projet `pkuhferwbenzeqjjfanf`. Le catalogue public n’interroge pas encore Supabase : il sera vide en ligne jusqu’à son raccordement aux annonces administrées. Appliquer également la migration MFA après le déploiement du flux de vérification et configurer Turnstile dans Vercel et Supabase avant de rouvrir la connexion admin.
 
 ## 4. Authentification Supabase
 
 Dans Supabase → Authentication → URL Configuration :
 
 - Site URL : `https://www.stayingforme.com`
-- Redirect URLs : ajouter `https://www.stayingforme.com/**` et `http://localhost:5173/**`.
+- Redirect URLs : ajouter `https://www.stayingforme.com/**`, `https://stayingforme2.vercel.app/**` et `http://localhost:5173/**`.
 - Pour tester des connexions sur les previews Vercel, ajouter aussi le motif exact conseillé dans la documentation Supabase, par exemple `https://*-<slug-vercel>.vercel.app/**`, en remplaçant le slug par celui du compte ou de l’équipe Vercel.
 
 Garder l’inscription publique désactivée et créer manuellement le compte admin comme indiqué dans [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
