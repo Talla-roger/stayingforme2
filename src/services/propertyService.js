@@ -23,10 +23,12 @@ export async function fetchDashboardStats() {
     count("property_submissions", [["status", "pending"]]),
     count("property_submissions", [["status", "accepted"]]),
     count("property_submissions", [["status", "rejected"]]),
+    count("site_visitors"),
+    count("whatsapp_clicks"),
   ]);
   const failed = checks.find(result => result.error);
   if (failed) throw friendlyError(failed.error);
-  return { published: checks[0].count || 0, available: checks[1].count || 0, unavailable: checks[2].count || 0, featured: checks[3].count || 0, pending: checks[4].count || 0, accepted: checks[5].count || 0, rejected: checks[6].count || 0 };
+  return { published: checks[0].count || 0, available: checks[1].count || 0, unavailable: checks[2].count || 0, featured: checks[3].count || 0, pending: checks[4].count || 0, accepted: checks[5].count || 0, rejected: checks[6].count || 0, visitors: checks[7].count || 0, whatsappClicks: checks[8].count || 0 };
 }
 
 export async function fetchPublishedProperties() {

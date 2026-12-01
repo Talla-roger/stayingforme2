@@ -12,6 +12,7 @@ import AdminPropertyForm from "./pages/AdminPropertyForm";
 import AdminProposals from "./pages/AdminProposals";
 import { getSettings, saveSettings } from "./services/storage";
 import { fetchPublishedProperties } from "./services/propertyService";
+import { recordSiteVisit } from "./services/analyticsService";
 import { submitPropertyProposal } from "./services/submissionService";
 import { useAuth } from "./hooks/useAuth";
 
@@ -52,6 +53,7 @@ export default function App() {
   const [form,setForm]=useState(emptyForm); const [notice,setNotice]=useState(""); const [pending,setPending]=useState(null); const [isSubmitting,setIsSubmitting]=useState(false); const [isLoggingIn,setIsLoggingIn]=useState(false); const [login,setLogin]=useState({email:"",password:""}); const [captchaToken,setCaptchaToken]=useState(""); const [captchaReset,setCaptchaReset]=useState(0); const [mfaStep,setMfaStep]=useState(null); const [mfaCode,setMfaCode]=useState(""); const [resetMode,setResetMode]=useState(false); const [resetRequested,setResetRequested]=useState(false); const [newPassword,setNewPassword]=useState(""); const [confirmPassword,setConfirmPassword]=useState("");
   const reload=async()=>{try { setItems(await fetchPublishedProperties()); setNotice(""); setReady(true); } catch(e){setNotice(`Impossible de charger les annonces : ${e.message}`);setReady(true);}};
   useEffect(()=>{reload();},[]);
+  useEffect(()=>{if(!location.pathname.startsWith("/admin")&&!isAdmin)void recordSiteVisit();},[location.pathname,isAdmin]);
   useEffect(()=>{const path=location.pathname;if(path.startsWith("/properties/")){setPage("detail");const found=items.find(item=>path.endsWith(`-${encodeURIComponent(item.id)}`)&&(item.status!=="draft"||isAdmin));if(found)setSelected(found);else if(ready)setSelected(null);return;}setPage(path==="/"?"home":path==="/properties"?"catalog":path==="/submit"?"submit":path==="/admin/login"?"login":path==="/admin/dashboard"?"admin-dashboard":path==="/admin/properties"?"admin-properties":path==="/admin/proposals"?"admin-proposals":path==="/admin/settings"?"settings":path.startsWith("/admin/properties/")?"admin-property-form":"home");},[location.pathname,items,ready,isAdmin]);
   useEffect(()=>{
     const property=page==="detail"?selected:null;
