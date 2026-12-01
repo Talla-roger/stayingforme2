@@ -1,0 +1,10 @@
+project_id = "pkuhferwbenzeqjjfanf"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:5173"
+enable_signup = false

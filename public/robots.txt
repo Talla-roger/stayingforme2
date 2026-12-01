@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /submit
+
+Sitemap: https://www.stayingforme.com/sitemap.xml
