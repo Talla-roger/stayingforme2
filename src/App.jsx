@@ -10,7 +10,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminProperties from "./pages/AdminProperties";
 import AdminPropertyForm from "./pages/AdminPropertyForm";
 import AdminProposals from "./pages/AdminProposals";
-import { deleteProperty, getSettings, readProperties, saveSettings } from "./services/storage";
+import { getSettings, saveSettings } from "./services/storage";
+import { fetchPublishedProperties } from "./services/propertyService";
 import { submitPropertyProposal } from "./services/submissionService";
 import { useAuth } from "./hooks/useAuth";
 
@@ -49,7 +50,7 @@ export default function App() {
   const [page,setPage]=useState("home"); const [selected,setSelected]=useState(null); const [currency,setCurrency]=useState("XAF");
   const [city,setCity]=useState("Toutes les villes"); const [neighborhood,setNeighborhood]=useState(""); const [period,setPeriod]=useState("Tous"); const [type,setType]=useState("Tous les types"); const [query,setQuery]=useState(""); const [minPrice,setMinPrice]=useState(""); const [maxPrice,setMaxPrice]=useState(""); const [bedrooms,setBedrooms]=useState(""); const [availability,setAvailability]=useState("all"); const [sort,setSort]=useState("recent"); const [resultPage,setResultPage]=useState(1);
   const [form,setForm]=useState(emptyForm); const [notice,setNotice]=useState(""); const [pending,setPending]=useState(null); const [isSubmitting,setIsSubmitting]=useState(false); const [isLoggingIn,setIsLoggingIn]=useState(false); const [login,setLogin]=useState({email:"",password:""}); const [captchaToken,setCaptchaToken]=useState(""); const [captchaReset,setCaptchaReset]=useState(0); const [mfaStep,setMfaStep]=useState(null); const [mfaCode,setMfaCode]=useState(""); const [resetMode,setResetMode]=useState(false); const [resetRequested,setResetRequested]=useState(false); const [newPassword,setNewPassword]=useState(""); const [confirmPassword,setConfirmPassword]=useState("");
-  const reload=async()=>{try { let stored=await readProperties(); const demos=stored.filter(item=>item.demo||String(item.id).startsWith("demo-")); if(demos.length){await Promise.all(demos.map(item=>deleteProperty(item.id)));stored=stored.filter(item=>!item.demo&&!String(item.id).startsWith("demo-"));} setItems(stored); setReady(true);} catch(e){setNotice(`Stockage indisponible : ${e.message}`);setReady(true);}};
+  const reload=async()=>{try { setItems(await fetchPublishedProperties()); setNotice(""); setReady(true); } catch(e){setNotice(`Impossible de charger les annonces : ${e.message}`);setReady(true);}};
   useEffect(()=>{reload();},[]);
   useEffect(()=>{const path=location.pathname;if(path.startsWith("/properties/")){setPage("detail");const found=items.find(item=>path.endsWith(`-${encodeURIComponent(item.id)}`)&&(item.status!=="draft"||isAdmin));if(found)setSelected(found);else if(ready)setSelected(null);return;}setPage(path==="/"?"home":path==="/properties"?"catalog":path==="/submit"?"submit":path==="/admin/login"?"login":path==="/admin/dashboard"?"admin-dashboard":path==="/admin/properties"?"admin-properties":path==="/admin/proposals"?"admin-proposals":path==="/admin/settings"?"settings":path.startsWith("/admin/properties/")?"admin-property-form":"home");},[location.pathname,items,ready,isAdmin]);
   useEffect(()=>{

@@ -29,6 +29,26 @@ export async function fetchDashboardStats() {
   return { published: checks[0].count || 0, available: checks[1].count || 0, unavailable: checks[2].count || 0, featured: checks[3].count || 0, pending: checks[4].count || 0, accepted: checks[5].count || 0, rejected: checks[6].count || 0 };
 }
 
+export async function fetchPublishedProperties() {
+  const supabase=requireSupabase();
+  const {data,error}=await supabase.from("properties")
+    .select("id,title,description,city,neighborhood,address,price,rental_period,bedrooms,bathrooms,property_type,amenities,conditions,owner_whatsapp,availability,featured,published,created_at,property_images(storage_path,position)")
+    .eq("published",true).order("created_at",{ascending:false});
+  if(error)throw friendlyError(error);
+  const rows=data||[];
+  const paths=rows.flatMap(row=>(row.property_images||[]).sort((a,b)=>a.position-b.position).map(image=>image.storage_path));
+  let signed={};
+  try { signed=await createPropertyImageUrls(paths); }
+  catch(error) { throw friendlyError(error); }
+  return rows.map(row=>({
+    id:row.id,title:row.title,description:row.description,city:row.city,area:row.neighborhood,neighborhood:row.neighborhood,
+    address:row.address,price:Number(row.price),period:row.rental_period,bedrooms:row.bedrooms,bathrooms:row.bathrooms,
+    type:row.property_type,features:row.amenities||[],conditions:row.conditions,ownerPhone:row.owner_whatsapp,
+    available:row.availability,featured:row.featured,status:"published",createdAt:new Date(row.created_at).getTime(),
+    photos:(row.property_images||[]).sort((a,b)=>a.position-b.position).map(image=>signed[image.storage_path]).filter(Boolean),
+  }));
+}
+
 export async function fetchAdminProperties({ page = 1, pageSize = 20, search = "", status = "all" } = {}) {
   const supabase = requireSupabase();
   const start = (page - 1) * pageSize;
