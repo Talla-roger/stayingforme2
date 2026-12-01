@@ -40,9 +40,9 @@ export default function AdminProposals() {
     setError("");
     setNotice("");
     try {
-      await updateSubmissionStatus(item.id, nextStatus);
-      setSelected(current => current?.id === item.id ? { ...current, status: nextStatus } : current);
-      setNotice(nextStatus === "accepted" ? "Proposition acceptée." : "Proposition refusée.");
+      const propertyId=await updateSubmissionStatus(item.id, nextStatus);
+      setSelected(current => current?.id === item.id ? { ...current, status: nextStatus, ...(propertyId?{converted_property_id:propertyId}:{}) } : current);
+      setNotice(nextStatus === "accepted" ? "Annonce publiée sur le site et proposition acceptée." : "Proposition refusée.");
       await reload();
     } catch (err) {
       setError(err.message);
@@ -70,7 +70,7 @@ export default function AdminProposals() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   return <main className="page-wrap admin-proposals">
     <div className="admin-head">
-      <div><div className="eyebrow dark"><span /> ADMINISTRATION</div><h1>Propositions reçues</h1><p>Les demandes restent privées et ne sont jamais publiées automatiquement.</p></div>
+      <div><div className="eyebrow dark"><span /> ADMINISTRATION</div><h1>Propositions reçues</h1><p>Accepter une proposition publie immédiatement l’annonce sur le site.</p></div>
       <div className="admin-toolbar"><Link className="secondary-button" to="/admin/dashboard">Tableau de bord</Link><Link className="secondary-button" to="/admin/properties">Gérer les annonces</Link></div>
     </div>
     {notice && <div className="admin-notice" role="status">{notice}</div>}
@@ -87,7 +87,7 @@ export default function AdminProposals() {
           <span className={`status-pill ${item.status}`}>{statusLabels[item.status]}</span>
           <div className="admin-row-actions">
             <button onClick={() => setSelected(item)}>Consulter</button>
-            {item.status === "pending" && <><button disabled={busyId === item.id} onClick={() => void decide(item, "accepted")}>Accepter</button><button disabled={busyId === item.id} onClick={() => void decide(item, "rejected")}>Refuser</button></>}
+            {item.status === "pending" && <><button disabled={busyId === item.id} onClick={() => void decide(item, "accepted")}>Accepter et publier</button><button disabled={busyId === item.id} onClick={() => void decide(item, "rejected")}>Refuser</button></>}
             {item.status === "accepted" && (item.converted_property_id ? <Link to={`/admin/properties/${item.converted_property_id}/edit`}>Voir l’annonce associée</Link> : <Link to={`/admin/properties/new?submission=${item.id}`}>Préremplir une annonce</Link>)}
             <button disabled={busyId === item.id} onClick={() => void remove(item)}>Supprimer</button>
           </div>
@@ -117,7 +117,7 @@ export default function AdminProposals() {
           {selected.conditions && <section><h3>Conditions</h3><p>{selected.conditions}</p></section>}
         </div>
         <div className="submission-detail-actions">
-          {selected.status === "pending" && <><button className="secondary-button" disabled={busyId === selected.id} onClick={() => void decide(selected, "rejected")}>Refuser</button><button className="primary-button" disabled={busyId === selected.id} onClick={() => void decide(selected, "accepted")}>Accepter</button></>}
+          {selected.status === "pending" && <><button className="secondary-button" disabled={busyId === selected.id} onClick={() => void decide(selected, "rejected")}>Refuser</button><button className="primary-button" disabled={busyId === selected.id} onClick={() => void decide(selected, "accepted")}>Accepter et publier</button></>}
           {selected.status === "accepted" && (selected.converted_property_id ? <Link className="primary-button" to={`/admin/properties/${selected.converted_property_id}/edit`}>Ouvrir l’annonce associée</Link> : <Link className="primary-button" to={`/admin/properties/new?submission=${selected.id}`}>Préremplir une annonce</Link>)}
           <button className="secondary-button" disabled={busyId === selected.id} onClick={() => void remove(selected)}>Supprimer</button>
         </div>
