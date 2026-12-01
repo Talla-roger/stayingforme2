@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Building2, LayoutDashboard, Menu, X } from "lucide-react";
+import { LayoutDashboard, Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function Header({ platformName = "Stayingforme", logo, isAdmin = false, onSubmit, onMenu }) {
@@ -7,7 +7,7 @@ export default function Header({ platformName = "Stayingforme", logo, isAdmin = 
   const closeMenu = () => setMenuOpen(false);
   return <header className="site-header">
     <Link to="/" className="brand" aria-label={`${platformName}, accueil`}>
-      <span className="brand-mark">{logo ? <img src={logo} alt="" /> : <Building2 size={20} />}</span>
+      <span className="brand-mark">{logo ? <img src={logo} alt="" /> : "S"}</span>
       <span>{platformName}<small>VOTRE SÉJOUR AU CAMEROUN</small></span>
     </Link>
     <nav className={`desktop-nav ${menuOpen ? "is-open" : ""}`} aria-label="Navigation principale">
