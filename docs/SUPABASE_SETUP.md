@@ -30,11 +30,15 @@ on conflict (user_id) do nothing;
 
 Ne mettez aucun mot de passe dans le code ou dans une migration. `public.is_admin()` vérifie cette association côté base ; masquer une route React ne suffit pas à autoriser une opération.
 
-## 4. CAPTCHA et double authentification
+## 4. Connexion par lien e-mail et double authentification
 
-Créer un widget Cloudflare Turnstile pour les domaines de production et de prévisualisation Vercel, puis définir sa clé publique `VITE_TURNSTILE_SITE_KEY` dans Vercel (et dans `.env.local` pour le développement). Dans Supabase → Authentication → Bot and Abuse Protection, activer CAPTCHA avec le fournisseur Turnstile et renseigner sa clé secrète. La clé secrète reste dans Supabase ; seule la clé publique est exposée au navigateur. La connexion privée reste désactivée tant que la clé publique du widget n’est pas configurée.
+Dans Supabase → Authentication → URL Configuration, définissez l’URL du site et ajoutez comme URL de redirection autorisée l’adresse de la page de connexion, par exemple `https://www.stayingforme.com/admin/login`. Ajoutez aussi les URL de prévisualisation et de développement que vous utilisez. Supabase n’accepte que les redirections présentes dans cette liste.
 
-La double authentification admin utilise une application TOTP compatible (par exemple Google Authenticator, Microsoft Authenticator ou 1Password). Au premier accès, l’administrateur scanne le QR code et confirme le code à 6 chiffres. La migration `20261201090000_require_admin_mfa.sql` exige ensuite une session AAL2 dans `public.is_admin()`, ce qui protège aussi les opérations RLS indépendamment de l’interface.
+La connexion privée utilise le modèle standard « Magic Link » de Supabase : l’administrateur reçoit un lien à usage unique et le compte n’est pas créé automatiquement (`shouldCreateUser: false`). Aucun SMTP Resend ni modèle d’e-mail personnalisé n’est nécessaire pour ce mode. Le fournisseur e-mail intégré de Supabase est limité aux adresses des membres de l’organisation et à 2 e-mails par heure ; cela convient uniquement à un accès privé à faible fréquence. Pour envoyer des messages à d’autres adresses ou augmenter le volume, il faut configurer un SMTP personnalisé et vérifier son domaine DNS.
+
+Le formulaire présente aussi une petite question de calcul comme filtre anti-robot léger. Cette vérification se fait dans le navigateur et ne constitue pas une protection contre un attaquant déterminé ; les limites d’envoi Supabase, le facteur TOTP et les règles AAL2 de la base restent les protections importantes.
+
+La double authentification admin utilise une application TOTP compatible (par exemple Google Authenticator, Microsoft Authenticator ou 1Password). Après avoir cliqué sur le lien e-mail, l’administrateur saisit le code TOTP. Au premier accès, il scanne le QR code et confirme le code à 6 chiffres. La migration `20261201090000_require_admin_mfa.sql` exige une session AAL2 dans `public.is_admin()`, ce qui protège aussi les opérations RLS indépendamment de l’interface.
 
 ## 5. Règles de données et photos
 

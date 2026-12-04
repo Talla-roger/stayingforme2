@@ -27,12 +27,11 @@ Dans Vercel → Project → Settings → Environment Variables, ajouter pour Pro
 ```text
 VITE_SUPABASE_URL=https://<project-ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=<clé publique anon/publishable>
-VITE_TURNSTILE_SITE_KEY=<clé publique Cloudflare Turnstile>
 ```
 
-Les variables préfixées par `VITE_` sont intégrées au code navigateur : n’y placer que les clés publiques. La clé secrète Turnstile doit être configurée dans Supabase → Authentication → Bot and Abuse Protection, jamais dans Vercel. Ne jamais configurer `service_role`, `secret key` ou mot de passe d’administrateur dans le frontend. Toute modification des variables exige un nouveau déploiement.
+Les variables préfixées par `VITE_` sont intégrées au code navigateur : n’y placer que les clés publiques. Ne jamais configurer `service_role`, `secret key` ou mot de passe d’administrateur dans le frontend. Toute modification des variables exige un nouveau déploiement.
 
-Les migrations de schéma et de durcissement sont appliquées au projet `pkuhferwbenzeqjjfanf`. Le catalogue public n’interroge pas encore Supabase : il sera vide en ligne jusqu’à son raccordement aux annonces administrées. Appliquer également la migration MFA après le déploiement du flux de vérification et configurer Turnstile dans Vercel et Supabase avant de rouvrir la connexion admin.
+Les migrations de schéma, de durcissement et MFA sont appliquées au projet `pkuhferwbenzeqjjfanf`. La connexion privée utilise le lien e-mail Supabase puis demande le second facteur TOTP. Le service e-mail intégré de Supabase ne fonctionne qu’avec les adresses des membres de l’organisation et limite l’envoi à 2 e-mails par heure. La page `/admin/login` doit figurer dans la liste des URL de redirection autorisées, comme indiqué dans [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
 
 ## 4. Authentification Supabase
 

@@ -44,10 +44,20 @@ export function AuthProvider({ children }) {
     return () => { mounted = false; requestId.current += 1; subscription.unsubscribe(); };
   }, [verifyRole]);
 
-  const signInAdmin = useCallback(async ({ email, password, captchaToken }) => {
+  const requestAdminMagicLink = useCallback(async ({ email }) => {
     if (!supabase) throw new Error("Renseignez les variables Supabase avant de vous connecter.");
-    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken } });
-    if (error) throw new Error("Connexion refusée. Vérifiez l’adresse e-mail et le mot de passe.");
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: `${window.location.origin}/admin/login`,
+      },
+    });
+    if (error) throw new Error("Impossible d’envoyer le lien. Vérifiez l’adresse puis réessayez.");
+  }, []);
+
+  const beginAdminMfa = useCallback(async () => {
+    if (!supabase) throw new Error("Renseignez les variables Supabase avant de vous connecter.");
     const { data: isAdminAccount, error: accountError } = await supabase.rpc("is_admin_account");
     if (accountError || isAdminAccount !== true) {
       await supabase.auth.signOut({ scope: "local" });
@@ -74,15 +84,6 @@ export function AuthProvider({ children }) {
     });
     if (enrollmentError) throw new Error("Impossible de créer le second facteur. Réessayez plus tard.");
     return { mode: "enroll", factorId: enrollment.id, qrCode: enrollment.totp.qr_code, secret: enrollment.totp.secret };
-  }, []);
-
-  const requestPasswordReset = useCallback(async ({ email, captchaToken }) => {
-    if (!supabase) throw new Error("Supabase n’est pas configuré.");
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/admin/login`,
-      captchaToken,
-    });
-    if (error) throw error;
   }, []);
 
   const updatePassword = useCallback(async (password) => {
@@ -124,7 +125,7 @@ export function AuthProvider({ children }) {
     if (error) throw error;
   }, []);
 
-  return <AuthContext.Provider value={{ ...auth, signInAdmin, verifyAdminMfa, cancelAdminLogin, signOut, requestPasswordReset, updatePassword, passwordRecovery, configured: isSupabaseConfigured }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ...auth, requestAdminMagicLink, beginAdminMfa, verifyAdminMfa, cancelAdminLogin, signOut, updatePassword, passwordRecovery, configured: isSupabaseConfigured }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
