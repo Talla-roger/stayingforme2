@@ -10,8 +10,8 @@ function friendlyError(error) {
 
 export async function fetchDashboardStats() {
   const supabase = requireSupabase();
-  const count = (table, filters = []) => {
-    let request = supabase.from(table).select("id", { count: "exact", head: true });
+  const count = (table, filters = [], column = "id") => {
+    let request = supabase.from(table).select(column, { count: "exact", head: true });
     filters.forEach(([field, value]) => { request = request.eq(field, value); });
     return request;
   };
@@ -23,7 +23,7 @@ export async function fetchDashboardStats() {
     count("property_submissions", [["status", "pending"]]),
     count("property_submissions", [["status", "accepted"]]),
     count("property_submissions", [["status", "rejected"]]),
-    count("site_visitors"),
+    count("site_visitors", [], "visitor_id"),
     count("whatsapp_clicks"),
   ]);
   const failed = checks.find(result => result.error);
