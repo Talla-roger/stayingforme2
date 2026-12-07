@@ -137,3 +137,40 @@ button{cursor:pointer}
 .transaction-warning strong{display:block;margin-bottom:2px;color:#59472c}
 @media(max-width:1248px){.transaction-warning{margin-left:4%;margin-right:4%}}
 @media(max-width:760px){.transaction-warning{margin:18px 5% 0;padding:14px;font-size:11px;gap:10px}}
+
+.property-detail-page>.image-gallery{overflow:hidden;grid-template-rows:minmax(0,1fr);align-items:stretch}
+.property-detail-page>.image-gallery.single{grid-template-columns:1fr}
+.property-detail-page .image-gallery-stage{position:relative;min-width:0;min-height:0;height:100%;overflow:hidden;background:#e7e4dc}
+.property-detail-page .image-gallery-main{display:block;width:100%;height:100%;min-height:0;object-fit:cover}
+.property-detail-page .image-gallery-thumbs{min-width:0;min-height:0;height:100%}
+.property-detail-page .image-gallery-thumbs button{overflow:hidden;min-height:0}
+.property-detail-page .image-gallery:focus-visible{outline:2px solid #8d6743;outline-offset:3px}
+.image-gallery-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:rgba(251,250,247,.94);color:#17373b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(23,55,59,.2);cursor:pointer}
+.image-gallery-nav.prev{left:12px}
+.image-gallery-nav.next{right:12px}
+.image-gallery-nav:hover,.image-gallery-nav:focus-visible{background:#fff;outline:2px solid #17373b}
+.image-gallery-count{position:absolute;right:12px;bottom:12px;margin:0;background:rgba(23,55,59,.82);color:#fff;font-size:13px;font-weight:600;line-height:1;padding:7px 10px}
+.property-detail-page .back-link{color:#1c3336;font-size:14px;font-weight:600}
+.property-detail-page .property-detail-main .listing-location{color:#4e3d28;font-size:14px;font-weight:600}
+.property-detail-page .property-detail-main h1{color:#102428}
+.property-detail-page .detail-facts{color:#243833;font-size:15px}
+.property-detail-page .property-detail-main section h2{color:#102428;font-size:24px}
+.property-detail-page .property-detail-main section p{color:#243833;font-size:16px;line-height:1.75}
+.property-detail-page .amenities span{color:#243833;background:#e6e1d6;font-size:13px;padding:8px 12px}
+.property-detail-page .published-date{color:#31423d;font-size:14px}
+.property-detail-page .property-price-panel>p{color:#243833;font-size:15px;line-height:1.65}
+.property-detail-page .modal-price{color:#102428;font-size:26px}
+.property-detail-page .modal-price small{color:#3d4e49;font-size:14px}
+@media(max-width:760px){
+  .property-detail-page>.image-gallery{height:auto;grid-template-columns:1fr;grid-template-rows:320px auto;overflow:visible}
+  .property-detail-page .image-gallery-stage{height:320px}
+  .property-detail-page .image-gallery-thumbs{flex-direction:row;height:auto}
+  .property-detail-page .image-gallery-thumbs button{height:78px;flex:1}
+  .property-detail-page .property-detail-main h1{font-size:32px}
+  .image-gallery-nav{width:38px;height:38px}
+}
+@media(max-width:420px){
+  .property-detail-page>.image-gallery{grid-template-rows:240px auto}
+  .property-detail-page .image-gallery-stage{height:240px}
+  .property-detail-page .image-gallery-thumbs button{height:64px}
+}
